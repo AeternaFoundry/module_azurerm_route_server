@@ -28,6 +28,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.route_servers : (
+        (length(v.name) > 0) && (length(v.name) >= 1 && length(v.name) <= 80) && (can(regex("^[A-Za-z\\d][A-Za-z\\d.\\-_]*[A-Za-z\\d_]$", v.name)))
+      )
+    ])
+    error_message = "all of: must not be empty; must be between 1 and 80 characters; The name must begin with a letter or number, end with a letter, number or underscore, and may contain only letters, numbers, underscores, periods, or hyphens."
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.route_servers : (
         length(v.resource_group_name) <= 90
       )
     ])
@@ -52,10 +60,26 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.route_servers : (
+        can(regex("^[-\\w._()]+$", v.resource_group_name))
+      )
+    ])
+    error_message = "[from resourcegroups.ValidateName: must match ^[-\\w._()]+$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.route_servers : (
         contains(["Standard"], v.sku)
       )
     ])
     error_message = "must be one of: Standard"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.route_servers : (
+        v.hub_routing_preference == null || (contains(["ASPath", "ExpressRoute", "VpnGateway"], v.hub_routing_preference))
+      )
+    ])
+    error_message = "must be one of: ASPath, ExpressRoute, VpnGateway"
   }
   validation {
     condition = alltrue([
@@ -65,6 +89,6 @@ EOT
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 11 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 8 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 

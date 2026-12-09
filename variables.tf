@@ -12,6 +12,11 @@ Optional:
     - branch_to_branch_traffic_enabled
     - hub_routing_preference
     - tags
+    - timeouts (block):
+        - create (optional)
+        - delete (optional)
+        - read (optional)
+        - update (optional)
 EOT
 
   type = map(object({
@@ -24,6 +29,12 @@ EOT
     branch_to_branch_traffic_enabled = optional(bool)
     hub_routing_preference           = optional(string)
     tags                             = optional(map(string))
+    timeouts = optional(object({
+      create = optional(string)
+      delete = optional(string)
+      read   = optional(string)
+      update = optional(string)
+    }))
   }))
   validation {
     condition = alltrue([

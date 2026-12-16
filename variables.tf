@@ -79,10 +79,34 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.route_servers : (
+        length(trimspace(v.location)) > 0
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.route_servers : (
         contains(["Standard"], v.sku)
       )
     ])
-    error_message = "must be one of: Standard"
+    error_message = "must be one of: \"Standard\""
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.route_servers : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.public_ip_address_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.route_servers : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.subnet_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
   }
   validation {
     condition = alltrue([
@@ -90,7 +114,7 @@ EOT
         v.hub_routing_preference == null || (contains(["ASPath", "ExpressRoute", "VpnGateway"], v.hub_routing_preference))
       )
     ])
-    error_message = "must be one of: ASPath, ExpressRoute, VpnGateway"
+    error_message = "must be one of: \"ASPath\", \"ExpressRoute\", \"VpnGateway\""
   }
   validation {
     condition = alltrue([
@@ -100,6 +124,6 @@ EOT
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 8 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 3 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
